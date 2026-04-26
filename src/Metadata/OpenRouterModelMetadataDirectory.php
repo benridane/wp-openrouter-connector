@@ -86,79 +86,37 @@ class OpenRouterModelMetadataDirectory implements ModelMetadataDirectoryInterfac
                 'openai/gpt-4o',
                 'GPT-4o',
                 array( CapabilityEnum::textGeneration() ),
-                array(
-                    new SupportedOption( OptionEnum::systemInstruction() ),
-                    new SupportedOption( OptionEnum::temperature() ),
-                    new SupportedOption( OptionEnum::maxTokens() ),
-                    new SupportedOption( OptionEnum::topP() ),
-                    new SupportedOption( OptionEnum::inputModalities(), $textOnlyInput ),
-                    new SupportedOption( OptionEnum::outputModalities(), $textOnlyOutput ),
-                )
+                $this->textGenerationOptions( $textOnlyInput, $textOnlyOutput )
             ),
             'openai/gpt-4o-mini' => new ModelMetadata(
                 'openai/gpt-4o-mini',
                 'GPT-4o Mini',
                 array( CapabilityEnum::textGeneration() ),
-                array(
-                    new SupportedOption( OptionEnum::systemInstruction() ),
-                    new SupportedOption( OptionEnum::temperature() ),
-                    new SupportedOption( OptionEnum::maxTokens() ),
-                    new SupportedOption( OptionEnum::topP() ),
-                    new SupportedOption( OptionEnum::inputModalities(), $textOnlyInput ),
-                    new SupportedOption( OptionEnum::outputModalities(), $textOnlyOutput ),
-                )
+                $this->textGenerationOptions( $textOnlyInput, $textOnlyOutput )
             ),
             'anthropic/claude-3.5-sonnet' => new ModelMetadata(
                 'anthropic/claude-3.5-sonnet',
                 'Claude 3.5 Sonnet',
                 array( CapabilityEnum::textGeneration() ),
-                array(
-                    new SupportedOption( OptionEnum::systemInstruction() ),
-                    new SupportedOption( OptionEnum::temperature() ),
-                    new SupportedOption( OptionEnum::maxTokens() ),
-                    new SupportedOption( OptionEnum::topP() ),
-                    new SupportedOption( OptionEnum::inputModalities(), $textOnlyInput ),
-                    new SupportedOption( OptionEnum::outputModalities(), $textOnlyOutput ),
-                )
+                $this->textGenerationOptions( $textOnlyInput, $textOnlyOutput )
             ),
             'google/gemini-2.0-flash' => new ModelMetadata(
                 'google/gemini-2.0-flash',
                 'Gemini 2.0 Flash',
                 array( CapabilityEnum::textGeneration() ),
-                array(
-                    new SupportedOption( OptionEnum::systemInstruction() ),
-                    new SupportedOption( OptionEnum::temperature() ),
-                    new SupportedOption( OptionEnum::maxTokens() ),
-                    new SupportedOption( OptionEnum::topP() ),
-                    new SupportedOption( OptionEnum::inputModalities(), $textOnlyInput ),
-                    new SupportedOption( OptionEnum::outputModalities(), $textOnlyOutput ),
-                )
+                $this->textGenerationOptions( $textOnlyInput, $textOnlyOutput )
             ),
             'meta-llama/llama-3-8b-instruct' => new ModelMetadata(
                 'meta-llama/llama-3-8b-instruct',
                 'Llama 3 8B Instruct',
                 array( CapabilityEnum::textGeneration() ),
-                array(
-                    new SupportedOption( OptionEnum::systemInstruction() ),
-                    new SupportedOption( OptionEnum::temperature() ),
-                    new SupportedOption( OptionEnum::maxTokens() ),
-                    new SupportedOption( OptionEnum::topP() ),
-                    new SupportedOption( OptionEnum::inputModalities(), $textOnlyInput ),
-                    new SupportedOption( OptionEnum::outputModalities(), $textOnlyOutput ),
-                )
+                $this->textGenerationOptions( $textOnlyInput, $textOnlyOutput )
             ),
             'mistralai/mistral-7b-instruct' => new ModelMetadata(
                 'mistralai/mistral-7b-instruct',
                 'Mistral 7B Instruct',
                 array( CapabilityEnum::textGeneration() ),
-                array(
-                    new SupportedOption( OptionEnum::systemInstruction() ),
-                    new SupportedOption( OptionEnum::temperature() ),
-                    new SupportedOption( OptionEnum::maxTokens() ),
-                    new SupportedOption( OptionEnum::topP() ),
-                    new SupportedOption( OptionEnum::inputModalities(), $textOnlyInput ),
-                    new SupportedOption( OptionEnum::outputModalities(), $textOnlyOutput ),
-                )
+                $this->textGenerationOptions( $textOnlyInput, $textOnlyOutput )
             ),
             // Vision/Image generation models (multimodal models with image output)
             // Note: Using ID without provider prefix (gemini-2.5-flash-image) for WordPress compatibility
@@ -191,6 +149,37 @@ class OpenRouterModelMetadataDirectory implements ModelMetadataDirectoryInterfac
                     new SupportedOption( OptionEnum::outputFileType(), array( FileTypeEnum::inline() ) ),
                 )
             ),
+        );
+    }
+
+    /**
+     * Returns the standard supported options for OpenRouter text generation models.
+     *
+     * OpenRouter accepts OpenAI-compatible request payloads, so structured output
+     * (response_format / json_schema) and function calling are supported across
+     * its text-generation models. Declaring these here lets the WP AI Client's
+     * capability check accept these models for `as_json_response()` and tool use.
+     *
+     * @param array<int, array<int, ModalityEnum>> $inputModalities  Allowed input modalities.
+     * @param array<int, array<int, ModalityEnum>> $outputModalities Allowed output modalities.
+     * @return list<SupportedOption>
+     */
+    private function textGenerationOptions( array $inputModalities, array $outputModalities ): array
+    {
+        return array(
+            new SupportedOption( OptionEnum::systemInstruction() ),
+            new SupportedOption( OptionEnum::temperature() ),
+            new SupportedOption( OptionEnum::maxTokens() ),
+            new SupportedOption( OptionEnum::topP() ),
+            new SupportedOption( OptionEnum::frequencyPenalty() ),
+            new SupportedOption( OptionEnum::presencePenalty() ),
+            new SupportedOption( OptionEnum::stopSequences() ),
+            new SupportedOption( OptionEnum::candidateCount() ),
+            new SupportedOption( OptionEnum::outputMimeType(), array( 'text/plain', 'application/json' ) ),
+            new SupportedOption( OptionEnum::outputSchema() ),
+            new SupportedOption( OptionEnum::functionDeclarations() ),
+            new SupportedOption( OptionEnum::inputModalities(), $inputModalities ),
+            new SupportedOption( OptionEnum::outputModalities(), $outputModalities ),
         );
     }
 }

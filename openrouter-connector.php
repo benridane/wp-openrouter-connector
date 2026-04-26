@@ -285,7 +285,7 @@ function openrouter_add_preferred_models_for_text_generation( $preferred_models 
 
 	return array_merge( $openrouter_models, $preferred_models );
 }
-add_filter( 'ai_experiments_preferred_models_for_text_generation', 'openrouter_add_preferred_models_for_text_generation' );
+add_filter( 'wpai_preferred_text_models', 'openrouter_add_preferred_models_for_text_generation' );
 
 /**
  * Adds OpenRouter models to the preferred models for image generation.

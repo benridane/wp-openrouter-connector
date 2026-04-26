@@ -42,4 +42,45 @@ class OpenRouterTextGenerationModel extends AbstractOpenAiCompatibleTextGenerati
             $this->getRequestOptions()
         );
     }
+
+    /**
+     * Wraps the user-supplied JSON schema in OpenAI's structured-output envelope.
+     *
+     * The base class emits `json_schema` containing the schema directly, but
+     * OpenRouter forwards requests to upstream providers (OpenAI/Azure) that
+     * require the OpenAI Structured Outputs envelope: `{name, strict, schema}`.
+     * Without `name`, Azure rejects the request with HTTP 400
+     * `missing_required_parameter: response_format.json_schema.name`.
+     *
+     * @since 0.1.0
+     *
+     * @param array<string, mixed>|null $outputSchema The output schema.
+     * @return array<string, mixed> The prepared response format parameter.
+     */
+    protected function prepareResponseFormatParam( ?array $outputSchema ): array {
+        if ( ! is_array( $outputSchema ) ) {
+            return array( 'type' => 'json_object' );
+        }
+
+        // If caller already provided the OpenAI envelope, pass it through unchanged.
+        if ( isset( $outputSchema['schema'] ) && is_array( $outputSchema['schema'] ) ) {
+            $envelope = $outputSchema;
+            if ( ! isset( $envelope['name'] ) || ! is_string( $envelope['name'] ) || '' === $envelope['name'] ) {
+                $envelope['name'] = 'response';
+            }
+            return array(
+                'type'        => 'json_schema',
+                'json_schema' => $envelope,
+            );
+        }
+
+        return array(
+            'type'        => 'json_schema',
+            'json_schema' => array(
+                'name'   => 'response',
+                'strict' => true,
+                'schema' => $outputSchema,
+            ),
+        );
+    }
 }
